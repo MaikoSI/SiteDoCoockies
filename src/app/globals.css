@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * Tokens da Pato Cookie: cores tiradas da logo e do cookie.
+ * Contraste (WCAG AA) conferido:
+ *   casca/manteiga 13.9:1 · gota/manteiga 8.0:1 · faixa/manteiga 7.4:1
+ *   miolo/faixa 8.4:1 · manteiga/gota 8.0:1 · casca/massa 7.5:1
+ */
+:root {
+  --manteiga: #f6e9d3; /* fundo */
+  --miolo: #fff8ec; /* superfície clara */
+  --massa: #d6a56a; /* dourado da massa */
+  --gota: #673921; /* chocolate */
+  --casca: #2b1a12; /* texto */
+  --faixa: #5b3f6e; /* acento único: roxo da faixa da logo */
+  --faixa-escura: #4a335d;
+  --bico: #f6a64d; /* laranja do bico: só detalhe, nunca texto */
+  --velvet: #8e2f35; /* só no bloco placeholder do Red Velvet */
+  --erro: #9b2c1f; /* 6.4:1 sobre manteiga */
+}
+
+@theme inline {
+  --color-manteiga: var(--manteiga);
+  --color-miolo: var(--miolo);
+  --color-massa: var(--massa);
+  --color-gota: var(--gota);
+  --color-casca: var(--casca);
+  --color-faixa: var(--faixa);
+  --color-faixa-escura: var(--faixa-escura);
+  --color-bico: var(--bico);
+  --color-velvet: var(--velvet);
+  --color-erro: var(--erro);
+  --font-display: var(--font-bitter), Georgia, serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--manteiga);
+  color: var(--casca);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--faixa);
+  color: var(--miolo);
+}
+
+:focus-visible {
+  outline: 3px solid var(--faixa);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- Toque artesanal 1: a mordida da logo recortando o canto da foto ---------- */
+.mordida {
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, #0000 0 var(--m1, 46px), #000 calc(var(--m1, 46px) + 1px)),
+    radial-gradient(circle at calc(100% - var(--m2x, 52px)) 0, #0000 0 var(--m2, 30px), #000 calc(var(--m2, 30px) + 1px));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle at 100% 0, #0000 0 var(--m1, 46px), #000 calc(var(--m1, 46px) + 1px)),
+    radial-gradient(circle at calc(100% - var(--m2x, 52px)) 0, #0000 0 var(--m2, 30px), #000 calc(var(--m2, 30px) + 1px));
+  mask-composite: intersect;
+}
+.mordida-pequena {
+  --m1: 26px;
+  --m2: 17px;
+  --m2x: 30px;
+}
+
+/* ---------- Toque artesanal 2: a faixa roxa da logo, usada em preço e selos ---------- */
+.faixa {
+  display: inline-block;
+  background: var(--faixa);
+  color: var(--miolo);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  padding: 0.45em 0.95em 0.5em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6em) 50%, 100% 100%, 0 100%, 0.6em 50%);
+}
+
+/* Pontilhado do quadro de cardápio */
+.pontilhado {
+  flex: 1;
+  border-bottom: 2px dotted color-mix(in srgb, var(--casca) 35%, transparent);
+  transform: translateY(-0.35em);
+  min-width: 1.5rem;
+}
+
+/* Bloco de foto que ainda não existe */
+.foto-falta {
+  background-image: repeating-linear-gradient(135deg, #0000 0 14px, #00000012 14px 15px);
+}
+
+/* ---------- Movimento ---------- */
+@keyframes pulinho {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18) rotate(-4deg); }
+  70% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+@keyframes cai {
+  0% { transform: translateY(-14px); opacity: 0; }
+  60% { transform: translateY(2px); opacity: 1; }
+  100% { transform: translateY(0); }
+}
+@keyframes entra-pagina {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gaveta {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes fundo-gaveta {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.anima-pulinho { animation: pulinho 0.45s ease-out; }
+.anima-cai { animation: cai 0.35s ease-out; }
+.anima-pagina { animation: entra-pagina 0.3s ease-out both; }
+
+dialog.gaveta[open] {
+  animation: gaveta 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.gaveta::backdrop {
+  background: color-mix(in srgb, var(--casca) 55%, transparent);
+  animation: fundo-gaveta 0.28s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog.gaveta[open],
+  dialog.gaveta::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

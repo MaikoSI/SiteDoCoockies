@@ -1,0 +1,58 @@
+import type { Metadata, Viewport } from "next";
+import { Bitter, Instrument_Sans } from "next/font/google";
+import { CartDrawer } from "@/components/CartDrawer";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { STORE } from "@/lib/config";
+import "./globals.css";
+
+// next/font baixa as fontes no build e serve do próprio site (o navegador não chama o Google).
+const bitter = Bitter({
+  subsets: ["latin"],
+  variable: "--font-bitter",
+  display: "swap",
+});
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(STORE.siteUrl),
+  title: {
+    default: `Pato Cookie: cookies assados no dia em ${STORE.city}`,
+    template: "%s | Pato Cookie",
+  },
+  description: `Cookie grosso, casquinha crocante e o meio mole. Chocolatudo, Nutella, Red Velvet e Tradicional, com entrega em ${STORE.city}/${STORE.state}.`,
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Pato Cookie",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f6e9d3",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="pt-BR" className={`${bitter.variable} ${instrument.variable}`}>
+      <body className="flex min-h-dvh flex-col antialiased">
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-casca focus:px-4 focus:py-2 focus:text-miolo"
+        >
+          Pular para o conteúdo
+        </a>
+        <Header />
+        <main id="conteudo" className="anima-pagina flex-1">
+          {children}
+        </main>
+        <Footer />
+        <CartDrawer />
+      </body>
+    </html>
+  );
+}

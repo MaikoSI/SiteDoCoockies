@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho da home: Pato Cookie</title>
+<!-- Só no rascunho: no site real as fontes vêm por next/font, auto-hospedadas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,800;0,900;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --manteiga:#F6E9D3;   /* fundo */
+    --miolo:#FFF8EC;      /* superfície clara (miolo da mordida) */
+    --massa:#D6A56A;      /* dourado da massa */
+    --gota:#673921;       /* chocolate da gota */
+    --casca:#2B1A12;      /* texto quase-preto quente */
+    --faixa:#5B3F6E;      /* acento único: roxo da faixa da logo */
+    --bico:#F6A64D;       /* laranja do bico: só em pontinhos, nunca texto */
+    --display:'Bitter',Georgia,serif;
+    --body:'Instrument Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--manteiga);color:var(--casca);font:400 1.0625rem/1.6 var(--body)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--faixa);outline-offset:3px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+  /* mordida: a mesma do cookie da logo, recortando o canto das fotos */
+  .mordida{
+    -webkit-mask:radial-gradient(circle at 100% 0,#0000 0 46px,#000 47px) , radial-gradient(circle at calc(100% - 52px) 0,#0000 0 30px,#000 31px);
+    -webkit-mask-composite:source-in;mask-composite:intersect;
+  }
+  .foto{background:var(--massa) repeating-linear-gradient(135deg,#0000 0 14px,#0001 14px 15px);display:grid;place-items:center;
+        font:600 .75rem/1.3 var(--body);color:var(--casca);text-align:center;padding:12px;aspect-ratio:4/5}
+
+  /* faixa roxa (vem da logo): usada só em preço e no selo do hero */
+  .faixa{display:inline-block;background:var(--faixa);color:var(--miolo);font:800 1rem/1 var(--display);padding:.45em .9em .5em;
+         clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  header img{height:64px;width:auto}
+  nav{display:flex;gap:22px;font-weight:500}
+  nav a{text-decoration:none}
+  nav .sacola{background:var(--casca);color:var(--miolo);padding:8px 14px;border-radius:999px}
+  .so-desk{display:none}
+
+  /* HERO: o cardápio é o hero */
+  .hero{display:grid;gap:28px;padding:24px 0 56px}
+  .hero h1{font:900 clamp(2.6rem,9vw,5.6rem)/.95 var(--display);letter-spacing:-.02em}
+  .hero p.sub{max-width:34ch;margin-top:16px;font-size:1.125rem}
+  .quadro{margin-top:28px;border-top:2px solid var(--casca)}
+  .quadro a{display:flex;align-items:baseline;gap:10px;padding:14px 2px;border-bottom:1px solid #2b1a1233;text-decoration:none;font:800 1.5rem/1.1 var(--display)}
+  .quadro a span.pontos{flex:1;border-bottom:2px dotted #2b1a1255;transform:translateY(-6px)}
+  .quadro a small{font:500 1rem var(--body)}
+  .quadro a:hover{color:var(--faixa)}
+  .quadro p{font-size:.9rem;margin-top:10px}
+  .hero-foto{position:relative}
+  .hero-foto .foto{aspect-ratio:1/1;border-radius:4px}
+  .hero-foto img.selo{position:absolute;width:44%;left:-6%;bottom:-8%;transform:rotate(-6deg);filter:drop-shadow(0 6px 0 #2b1a1222)}
+
+  /* OS QUATRO: grade assimétrica */
+  .quatro{padding:56px 0}
+  .quatro h2,.como h2,.insta h2{font:800 clamp(2rem,6vw,3.25rem)/1 var(--display)}
+  .quatro .intro{max-width:46ch;margin:12px 0 28px}
+  .grade{display:grid;gap:28px 16px;grid-template-columns:1fr 1fr}
+  .card:nth-child(1),.card:nth-child(4){grid-column:1/-1}
+  .card:nth-child(4) .foto{aspect-ratio:16/10}
+  .card:not(:first-child) h3{font-size:1.25rem}
+  .card:not(:first-child) p{font-size:.95rem}
+  .card a{text-decoration:none;display:block}
+  .card h3{font:800 1.6rem/1.1 var(--display);margin:14px 0 4px}
+  .card p{max-width:36ch}
+  .card .faixa{margin-top:10px}
+  .card:hover .foto{transform:rotate(-1deg)}
+  .card .foto{transition:transform .25s ease}
+
+  /* COMO FUNCIONA: é sequência de verdade, então pode numerar */
+  .como{background:var(--gota);color:var(--miolo);padding:64px 0}
+  .como ol{list-style:none;padding:0;margin-top:28px;display:grid;gap:26px;counter-reset:p}
+  .como li{counter-increment:p;display:grid;grid-template-columns:56px 1fr;gap:14px}
+  .como li::before{content:counter(p);font:900 3rem/1 var(--display);color:var(--massa)}
+  .como li b{display:block;font:800 1.3rem/1.2 var(--display);margin-bottom:4px}
+
+  .insta{padding:64px 20px}
+  .insta a.handle{font:900 clamp(2rem,8vw,4.5rem)/1 var(--display);color:var(--faixa)}
+  .tiras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  .tiras .foto{aspect-ratio:1}
+  .tiras .foto:nth-child(2){transform:translateY(24px)}
+
+  footer{background:var(--casca);color:var(--manteiga);padding:40px 0 28px;font-size:.95rem}
+  footer .cols{display:grid;gap:24px}
+  footer img{height:72px;width:auto}
+  footer a{display:block;padding:3px 0}
+
+  @media (min-width:768px){
+    .so-desk{display:flex}
+    .hero{grid-template-columns:7fr 5fr;align-items:start;padding-top:40px}
+    .grade{grid-template-columns:repeat(6,1fr)}
+    .grade{gap:40px 32px}
+    .card:nth-child(1){grid-column:1/4;grid-row:1/3}
+    .card:nth-child(1) .foto{aspect-ratio:4/5.2}
+    .card:nth-child(1) h3{font-size:2.2rem}
+    .card:nth-child(2){grid-column:4/7;grid-row:1}
+    .card:nth-child(2) .foto,.card:nth-child(3) .foto{aspect-ratio:16/10}
+    .card:nth-child(3){grid-column:4/7;grid-row:2}
+    .card:nth-child(4){grid-column:2/6;grid-row:3;display:grid}
+    .card:nth-child(4) a{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:end}
+    .card:nth-child(4) .foto{aspect-ratio:4/3}
+    .card:not(:first-child) h3{font-size:1.6rem}
+    .como .wrap{display:grid;grid-template-columns:4fr 6fr;gap:48px}
+    .como ol{margin-top:0}
+    footer .cols{grid-template-columns:2fr 1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="#" aria-label="Pato Cookie, início"><img src="logo.png" alt="Pato Cookie"></a>
+    <nav>
+      <a class="so-desk" href="#cardapio">Cardápio</a>
+      <a class="so-desk" href="#como">Como pedir</a>
+      <a class="sacola" href="#">Sacola (0)</a>
+    </nav>
+  </header>
+
+  <main>
+  <section class="hero">
+    <div>
+      <h1>Cookie grosso, casquinha que estala e o meio ainda mole.</h1>
+      <p class="sub">Assados no dia da entrega, aqui em Palmeira D'Oeste. Pede até a véspera que o pato separa o seu.</p>
+      <div class="quadro" id="cardapio" aria-label="Cardápio de hoje">
+        <a href="#">Chocolatudo <span class="pontos"></span><small>R$ 15</small></a>
+        <a href="#">Nutella <span class="pontos"></span><small>R$ 15</small></a>
+        <a href="#">Red Velvet <span class="pontos"></span><small>R$ 15</small></a>
+        <a href="#">Tradicional <span class="pontos"></span><small>R$ 15</small></a>
+        <p>Encomenda com 24h de antecedência. Entrega em toda a cidade.</p>
+      </div>
+    </div>
+    <div class="hero-foto">
+      <div class="foto mordida">TROCAR_POR_FOTO_REAL<br>close do Chocolatudo partido ao meio, luz de janela</div>
+      <img class="selo" src="logo.png" alt="">
+    </div>
+  </section>
+
+  <section class="quatro" aria-labelledby="t-quatro">
+    <h2 id="t-quatro">Os quatro da casa</h2>
+    <p class="intro">Massa de manteiga, descansada de um dia pro outro. Cada um com uns 120 g. (TROCAR: confirmar peso e descrição com a dona.)</p>
+    <div class="grade">
+      <article class="card"><a href="#"><div class="foto mordida">TROCAR_POR_FOTO_REAL<br>Chocolatudo</div>
+        <h3>Chocolatudo</h3><p>Massa de cacau com pedaço de chocolate meio amargo por dentro e por fora. Pra quem acha que nunca é chocolate demais.</p><span class="faixa">R$ 15</span></a></article>
+      <article class="card"><a href="#"><div class="foto">TROCAR_POR_FOTO_REAL<br>Nutella</div>
+        <h3>Nutella</h3><p>Recheio de Nutella no meio, que escorre quando você parte.</p><span class="faixa">R$ 15</span></a></article>
+      <article class="card"><a href="#"><div class="foto mordida">TROCAR_POR_FOTO_REAL<br>Red Velvet</div>
+        <h3>Red Velvet</h3><p>Massa vermelha com gotas de chocolate branco.</p><span class="faixa">R$ 15</span></a></article>
+      <article class="card"><a href="#"><div class="foto">TROCAR_POR_FOTO_REAL<br>Tradicional</div>
+        <div><h3>Tradicional</h3><p>O clássico: massa dourada e gota de chocolate. Começa por esse.</p><span class="faixa">R$ 15</span></div></a></article>
+    </div>
+  </section>
+  </main>
+</div>
+
+<section class="como" id="como" aria-labelledby="t-como">
+  <div class="wrap">
+    <h2 id="t-como">Como pedir</h2>
+    <ol>
+      <li><div><b>Escolhe até a véspera</b>A gente precisa de 24h pra deixar a massa descansar e assar no dia.</div></li>
+      <li><div><b>Paga no Pix ou no cartão</b>Na hora do pedido, aqui pelo site mesmo.</div></li>
+      <li><div><b>Recebe em casa</b>Entrega em Palmeira D'Oeste. Avisamos pelo WhatsApp quando sair pra entrega.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="insta wrap" aria-labelledby="t-insta">
+  <h2 id="t-insta">Fornada nova sai primeiro no Instagram</h2>
+  <p style="margin:10px 0 6px">Foto do dia, sabor que acabou, sabor que voltou.</p>
+  <a class="handle" href="https://instagram.com/TROCAR">@patocookie</a>
+  <div class="tiras" aria-hidden="true">
+    <div class="foto">TROCAR</div><div class="foto">TROCAR</div><div class="foto">TROCAR</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap cols">
+    <div><img src="logo.png" alt="Pato Cookie"><p style="margin-top:12px">Cookies assados no dia, em Palmeira D'Oeste/SP.</p></div>
+    <div><a href="#">Cardápio</a><a href="#">Como pedir</a><a href="#">Instagram</a></div>
+    <div><a href="#">Política de Privacidade</a><a href="#">Termos de Uso</a><a href="#">Trocas e Cancelamento</a></div>
+  </div>
+</footer>
+</body>
+</html>
