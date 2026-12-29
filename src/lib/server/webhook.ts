@@ -16,6 +16,7 @@ export type WebhookDeps = {
   repo: PaymentRepo;
   fetchPayment: (id: string) => Promise<MpPayment>;
   onPaid: (orderId: string) => void;
+  onReversed?: (orderId: string, status: string) => void;
   nowMs?: number;
 };
 
@@ -45,6 +46,7 @@ export async function handleMercadoPagoWebhook(input: WebhookInput, deps: Webhoo
   const payment = await deps.fetchPayment(input.dataId);
   const outcome = await applyPayment(deps.repo, payment);
   if (outcome === "pago_agora" && payment.external_reference) deps.onPaid(payment.external_reference);
+  if (outcome === "estornado" && payment.external_reference) deps.onReversed?.(payment.external_reference, payment.status);
   return { status: 200, outcome };
 }
 

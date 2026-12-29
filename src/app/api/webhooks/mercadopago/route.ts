@@ -3,7 +3,7 @@ import { env } from "@/lib/server/env";
 import { clientIp, MAX_BODY_BYTES, methodNotAllowed } from "@/lib/server/http";
 import { errMsg, log, maskIp } from "@/lib/server/log";
 import { getPayment } from "@/lib/server/mercadopago";
-import { notifyOwner } from "@/lib/server/notify";
+import { alertReversal, notifyOwner } from "@/lib/server/notify";
 import { paymentRepo } from "@/lib/server/orders/repo";
 import { handleMercadoPagoWebhook } from "@/lib/server/webhook";
 
@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
         repo: paymentRepo,
         fetchPayment: getPayment,
         onPaid: (orderId) => after(() => notifyOwner(orderId)),
+        onReversed: (orderId, status) => after(() => alertReversal(orderId, status)),
       },
     );
     return new Response(null, { status: result.status });

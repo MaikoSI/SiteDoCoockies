@@ -63,7 +63,9 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/orders/[id]
         orderId: id,
         totalCents: order.totalCents,
         description,
-        idempotencyKey: `${id}:pix:${attempt}`,
+        // Mesma chave dentro da janela de validade do Pix: dois cliques simultâneos geram UM Pix só
+        // (o Mercado Pago devolve a mesma cobrança para a mesma chave).
+        idempotencyKey: `${id}:pix:${Math.floor(Date.now() / (PIX_EXPIRES_MINUTES * 60_000))}`,
         payerEmail: order.customerEmail ?? "",
         expiresAt,
       });

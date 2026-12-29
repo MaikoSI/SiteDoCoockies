@@ -2,8 +2,8 @@
 
 Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do Brasil.** A cada etapa, explicar em poucas linhas o que foi feito e por quê.
 
-- **Fase 1 (atual):** design + front-end. `createOrder()` é mock.
-- **Fase 2 (depois):** pagamento (Pix/Cartão), back-end, segurança. Estruturar tudo para a fase 2 encaixar sem retrabalho.
+- **Fase 1 (feita):** design + front-end.
+- **Fase 2 (feita no código, falta configurar contas):** Mercado Pago (Pix + cartão), aviso no WhatsApp da dona, segurança. Ver `DEPLOY.md`, `SEGURANCA.md`, `O-QUE-FAZER-SE.md`.
 
 ## Dados do negócio (confirmados em 2026-12-29)
 
@@ -32,7 +32,18 @@ Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do
 - Next.js 16 com `cacheComponents`: não usar `dynamicParams`/`runtime`; `params` é Promise; não usar `new Date()` em render de componente pré-renderizado (só no cliente após hidratação); `useSearchParams` dentro de `<Suspense>`. Ler `node_modules/next/dist/docs/` antes de usar API nova (ver `AGENTS.md`)
 - Sacola fora do Zod no cliente (peso de JS): `src/lib/cart-store.ts` repete as regras do `cartItemSchema` à mão. Se mudar uma, mudar a outra
 - CEP: Palmeira D'Oeste tem CEP por rua (ex.: 15724-012); 15720-000 não existe no ViaCEP
-- Mock de pagamento: Pix → `/pedido/aguardando-pix`; cartão → `/pedido/confirmado`; e-mail começando com `recusado@` → `/pedido/recusado`
+- ~~Mock de pagamento~~ (substituído na fase 2)
+
+## Decisões da fase 2
+
+- Mercado Pago **Checkout Bricks**: Card Payment Brick (só token chega ao servidor, 1x) + Pix criado no servidor com QR na nossa tela `/pedido/[id]`
+- Fluxo: `POST /api/orders` (cria pending) → `POST /api/orders/[id]/pay` → webhook `/api/webhooks/mercadopago` (HMAC + reconsulta na API) → `paid` → WhatsApp (3 tentativas) → e-mail de alerta (Resend) se falhar
+- Banco: Postgres (Neon) via `postgres` (postgres.js) + Drizzle; migrations SQL escritas à mão em `db/migrations/` (drizzle-kit removido por vulnerabilidades)
+- WhatsApp Cloud API oficial, template `novo_pedido` com variáveis nomeadas (ver `src/lib/server/notify/message.ts` e DEPLOY.md). Remetente: chip novo; a dona só recebe
+- CSP com nonce em `src/proxy.ts` ⇒ todas as páginas dinâmicas (`connection()` no layout); `cacheComponents` desligado de propósito
+- `IS_PRODUCTION` (env.ts) = qualquer deploy Vercel (prod e preview): proteções todas ligadas. Atalhos de teste só local
+- Crons diários (limite do plano Hobby): reconcile 12h UTC, retenção (anonimiza 180 dias) 7h UTC
+- Testes: `npm test` (vitest, `tests/`)
 
 ## Organização do código
 
@@ -50,7 +61,7 @@ Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do
 - Clima: padaria artesanal / confeitaria de bairro com capricho editorial (papel kraft, etiqueta carimbada, cardápio à mão, revista de comida).
 - Detalhes artesanais (carimbo, etiqueta, sublinhado SVG, textura de papel): **no máximo 2–3 no site inteiro**.
 - Foto é a estrela: grande, close, luz quente.
-- Movimento discreto, sempre respeitando `prefers-reduced-motion`.
+- Animações variadas (pedido da dona em 2026-12-29): carimbo que bate, QR do Pix respirando, logo rolando no hero, pato que balança no hover, cardápio entrando item a item, revelação ao rolar (`animation-timeline: view()`), migalhas ao pôr na sacola. Tudo em CSS em `globals.css`, dentro de `@media (prefers-reduced-motion: no-preference)`: quem pede menos movimento vê tudo parado.
 - Texto com voz de gente (como a dona falaria no Instagram), frases curtas e específicas sobre o produto.
 
 ### Proibido ("cara de site de IA")

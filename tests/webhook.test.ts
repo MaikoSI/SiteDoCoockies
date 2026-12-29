@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { verifyWebhookSignature, type MpPayment } from "@/lib/server/mercadopago";
-import type { PaymentRepo } from "@/lib/server/orders/sync";
+import { applyPayment, type PaymentRepo } from "@/lib/server/orders/sync";
 import { handleMercadoPagoWebhook } from "@/lib/server/webhook";
 import { SECRET, sign } from "./helpers";
 
@@ -32,6 +32,11 @@ function fakeRepo(totalCents = 4500) {
       return true;
     },
     async recordPaymentStatus() {},
+    async markReversed(id, paymentId) {
+      if (order.status !== "paid" || order.mpPaymentId !== paymentId) return false;
+      order.status = "cancelled";
+      return true;
+    },
   };
   return repo;
 }
@@ -63,7 +68,8 @@ function input(over: Partial<Parameters<typeof handleMercadoPagoWebhook>[0]> = {
 function deps(repo: PaymentRepo, pay: MpPayment) {
   const onPaid = vi.fn();
   const fetchPayment = vi.fn(async () => pay);
-  return { d: { secret: SECRET, repo, fetchPayment, onPaid, nowMs: NOW }, onPaid, fetchPayment };
+  const onReversed = vi.fn();
+  return { d: { secret: SECRET, repo, fetchPayment, onPaid, onReversed, nowMs: NOW }, onPaid, onReversed, fetchPayment };
 }
 
 describe("assinatura do webhook", () => {
@@ -169,5 +175,27 @@ describe("webhook do Mercado Pago", () => {
     const { d, fetchPayment } = deps(repo, payment());
     expect((await handleMercadoPagoWebhook(input({ type: "merchant_order" }), d)).outcome).toBe("ignorado_tipo");
     expect(fetchPayment).not.toHaveBeenCalled();
+  });
+
+  it("estorno depois de pago: cancela o pedido e alerta a dona UMA vez", async () => {
+    const repo = fakeRepo();
+    const ok = deps(repo, payment());
+    await handleMercadoPagoWebhook(input(), ok.d);
+    const back = deps(repo, payment({ status: "refunded" }));
+    const r1 = await handleMercadoPagoWebhook(input({ xSignature: sign("123", "req-3", TS), xRequestId: "req-3" }), back.d);
+    const r2 = await handleMercadoPagoWebhook(input({ xSignature: sign("123", "req-4", TS), xRequestId: "req-4" }), back.d);
+    expect(r1.outcome).toBe("estornado");
+    expect(r2.outcome).not.toBe("estornado");
+    expect(repo.order.status).toBe("cancelled");
+    expect(back.onReversed).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("produção de verdade", () => {
+  it("recusa pagamento de teste (live_mode=false) na loja real", async () => {
+    const repo = fakeRepo();
+    expect(await applyPayment(repo, payment({ live_mode: false }), true)).toBe("ignorado");
+    expect(repo.order.status).toBe("pending");
+    expect(await applyPayment(repo, payment({ live_mode: true }), true)).toBe("pago_agora");
   });
 });

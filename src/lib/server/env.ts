@@ -5,10 +5,12 @@ import { z } from "zod";
  * Variáveis de ambiente do SERVIDOR. Nunca importe isto em componente de cliente
  * ("server-only" quebra o build se alguém tentar).
  *
- * Em produção, tudo é obrigatório: se faltar algo, a rota falha fechada (erro 503),
- * em vez de rodar sem proteção.
+ * Em qualquer deploy da Vercel (produção E preview), tudo é obrigatório e as proteções ficam ligadas:
+ * se faltar algo, a rota falha fechada (erro 503), em vez de rodar sem proteção.
+ * Só no computador de desenvolvimento (sem VERCEL_ENV ou VERCEL_ENV=development) há atalhos de teste.
  */
-const isProd = process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
+const vercelEnv = process.env.VERCEL_ENV;
+const isProd = process.env.NODE_ENV === "production" && !!vercelEnv && vercelEnv !== "development";
 
 const req = (name: string) => z.string({ error: `${name} não definida` }).min(1, { error: `${name} vazia` });
 const opt = () => z.string().min(1).optional();
@@ -57,4 +59,7 @@ export function env(): Env {
   return cached;
 }
 
+/** Proteções completas ligadas (qualquer deploy na Vercel). */
 export const IS_PRODUCTION = isProd;
+/** Produção de verdade (dinheiro real): só aceita pagamento com live_mode=true. */
+export const IS_LIVE = isProd && vercelEnv === "production";

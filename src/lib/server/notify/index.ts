@@ -52,3 +52,22 @@ export async function notifyOwner(orderId: string): Promise<"enviado" | "ja_envi
   }
   return "falhou";
 }
+
+/**
+ * Pagamento que já estava aprovado foi estornado/contestado: avisa a dona por e-mail
+ * para NÃO entregar (ou cobrar de outro jeito). Chamado só uma vez (troca atômica paid -> cancelled).
+ */
+export async function alertReversal(orderId: string, status: string): Promise<void> {
+  const r = await getOrderWithItems(orderId);
+  const data = r ? buildPlainText(buildTemplateParams(r.order, r.items)) : `Pedido ${orderCode(orderId)}`;
+  const motivo = status === "charged_back" ? "contestação no cartão (chargeback)" : status === "refunded" ? "estorno" : "cancelamento";
+  try {
+    await sendOwnerAlertEmail(
+      `[Pato Cookie] ATENÇÃO: pedido ${orderCode(orderId)} teve ${motivo}`,
+      `O pagamento deste pedido foi revertido (${motivo}) no Mercado Pago. O dinheiro NÃO está mais com a loja.\n` +
+        `Se ainda não entregou, não entregue sem falar com o cliente.\n\n${data.replace("PAGO", "")}`,
+    );
+  } catch (e) {
+    log.error("alerta_estorno_falhou", { orderId, err: errMsg(e) });
+  }
+}

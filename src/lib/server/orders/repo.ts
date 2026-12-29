@@ -120,6 +120,14 @@ export const paymentRepo: PaymentRepo = {
       .returning({ id: orders.id });
     return rows.length === 1;
   },
+  async markReversed(orderId, paymentId, status) {
+    const rows = await db()
+      .update(orders)
+      .set({ status: "cancelled", paymentStatus: status, paymentCheckedAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(orders.id, orderId), eq(orders.status, "paid"), eq(orders.mpPaymentId, paymentId)))
+      .returning({ id: orders.id });
+    return rows.length === 1;
+  },
   async recordPaymentStatus(orderId, paymentId, status, statusDetail, expire) {
     await db()
       .update(orders)
