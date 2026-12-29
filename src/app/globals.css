@@ -235,8 +235,12 @@ dialog.gaveta::backdrop {
     100% { transform: none; opacity: 1; }
   }
   .cai-pronto :is(.cai-foto, .cai-texto):not(.caiu) { opacity: 0; }
-  .cai-pronto .cai-foto.caiu { animation: cai-cookie 0.95s both; }
-  .cai-pronto .cai-texto.caiu { animation: cai-texto 0.6s both; animation-delay: calc(380ms + var(--n, 0) * 130ms); }
+  /* --dur vem do CaiAoRolar: maior quando a rolagem é lenta (câmera lenta), menor quando é rápida. */
+  .cai-pronto .cai-foto.caiu { animation: cai-cookie var(--dur, 1.6s) both; }
+  .cai-pronto .cai-texto.caiu {
+    animation: cai-texto calc(var(--dur, 1.6s) * 0.62) both;
+    animation-delay: calc(var(--dur, 1.6s) * (0.38 + var(--n, 0) * 0.14));
+  }
   .cai-2 { --n: 1; }
   .cai-3 { --n: 2; }
   .cai-4 { --n: 3; }
@@ -288,3 +292,38 @@ dialog.gaveta::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== Botão Acessibilidade (preferências em <html data-...>) ===== */
+
+/* Parar animações: mesmo efeito do "reduzir movimento" do aparelho. */
+html[data-movimento="reduzido"] *,
+html[data-movimento="reduzido"] *::before,
+html[data-movimento="reduzido"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-movimento="reduzido"] .migalha { display: none; }
+html[data-movimento="reduzido"] :is(.cai-foto, .cai-texto) { opacity: 1 !important; }
+
+/* Lupa: aumenta tudo que é medido em rem (texto, espaços, botões). */
+html[data-texto="125"] { font-size: 125%; }
+html[data-texto="150"] { font-size: 150%; }
+
+/* Alto contraste: preto no branco, roxo mais escuro, tudo sublinhado e com borda. */
+html[data-contraste="alto"] {
+  --manteiga: #ffffff;
+  --miolo: #ffffff;
+  --casca: #000000;
+  --gota: #000000;
+  --massa: #ffd166;
+  --faixa: #3a1d52;
+  --faixa-escura: #000000;
+  --erro: #a30000;
+  --bico: #000000;
+}
+html[data-contraste="alto"] body { background: #fff; color: #000; }
+html[data-contraste="alto"] :is(main, footer) a:not([class*="rounded-full"]) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-contraste="alto"] :is(input, textarea, select) { border-color: #000 !important; border-width: 2px; }
+html[data-contraste="alto"] :focus-visible { outline: 4px solid #000; outline-offset: 3px; box-shadow: 0 0 0 7px #ffd166; }
+html[data-contraste="alto"] .foto-falta { color: #000; }

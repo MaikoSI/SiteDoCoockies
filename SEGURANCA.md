@@ -42,6 +42,7 @@ dia a dia, qual ataque impede e onde está no código.
 | 34 | **Ambientes separados** | Treino com dinheiro de brinquedo; produção com dinheiro de verdade. | Cobrança real em teste ou teste em produção. | `env.ts` (`isProd`), variáveis por ambiente na Vercel |
 | 35 | **Estorno/contestação vira alerta** | Cheque que voltou: o banco avisa e você não entrega a mercadoria. | Pagar, receber o cookie e depois contestar no cartão. | `markReversed` + `alertReversal` |
 | 36 | **Pagamento de teste não vale na loja real** | Dinheiro de brinquedo não passa no caixa de verdade. | Usar pagamento de sandbox para "pagar" pedido real. | `live_mode` em `orders/sync.ts` |
+| 37 | **VLibras só carrega quando a pessoa pede** | O intérprete só entra na sala se alguém chamar. | Código de terceiro rodando para todo mundo sem necessidade. A CSP libera só os endereços oficiais do VLibras. | `src/components/Acessibilidade.tsx`, `src/proxy.ts` |
 
 ## Como testar (já automatizado)
 

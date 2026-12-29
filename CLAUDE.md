@@ -44,6 +44,9 @@ Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do
 - `IS_PRODUCTION` (env.ts) = qualquer deploy Vercel (prod e preview): proteções todas ligadas. Atalhos de teste só local
 - Crons diários (limite do plano Hobby): reconcile 12h UTC, retenção (anonimiza 180 dias) 7h UTC
 - Testes: `npm test` (vitest, `tests/`)
+- Botão **Acessibilidade** (`src/components/Acessibilidade.tsx`, `src/lib/a11y.ts`), canto inferior esquerdo: parar animações, lupa (texto 100/125/150%), alto contraste, Libras (VLibras oficial do governo, carregado SÓ quando a pessoa liga). Preferências em localStorage, aplicadas antes de desenhar por um script fixo no `<head>` com nonce. Atributos no `<html>`: `data-movimento`, `data-texto`, `data-contraste`. Toda animação nova precisa respeitar `data-movimento="reduzido"` além do `prefers-reduced-motion` (use `motionOff()`)
+- CSP do VLibras (testado): frame/img/connect/font em `vlibras.gov.br` (+ subdomínios) e só a pasta `cdn.jsdelivr.net/gh/spbgovbr-vlibras/`. O servidor de tradução do governo às vezes cai ("Translation Core Unavailable"): não é erro nosso
+- Layout precisa caber com texto a 150% em 360px (header quebra linha; grids com `minmax` em rem)
 
 ## Organização do código
 
@@ -61,7 +64,7 @@ Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do
 - Clima: padaria artesanal / confeitaria de bairro com capricho editorial (papel kraft, etiqueta carimbada, cardápio à mão, revista de comida).
 - Detalhes artesanais (carimbo, etiqueta, sublinhado SVG, textura de papel): **no máximo 2–3 no site inteiro**.
 - Foto é a estrela: grande, close, luz quente.
-- Animações variadas (pedido da dona em 2026-12-29): carimbo que bate, QR do Pix respirando, logo rolando no hero, pato que balança no hover, cardápio entrando item a item, revelação ao rolar (`animation-timeline: view()`), migalhas ao pôr na sacola. Cada cookie (foto + textos) **cai e quica no lugar** ao aparecer na tela: classes `.cai-foto`/`.cai-texto` (+ `.cai-2..4` para escalonar, `--lado` 1/-1 para o giro), disparadas por `src/components/CaiAoRolar.tsx` (IntersectionObserver). Não usar animação presa à rolagem (`animation-timeline`) em itens que podem já estar na tela ao abrir: ficam parados no meio. Tudo em CSS em `globals.css`, dentro de `@media (prefers-reduced-motion: no-preference)`: quem pede menos movimento vê tudo parado.
+- Animações variadas (pedido da dona em 2026-12-29): carimbo que bate, QR do Pix respirando, logo rolando no hero, pato que balança no hover, cardápio entrando item a item, revelação ao rolar (`animation-timeline: view()`), migalhas ao pôr na sacola. Cada cookie (foto + textos) **cai e quica no lugar** ao aparecer na tela: classes `.cai-foto`/`.cai-texto` (+ `.cai-2..4` para escalonar, `--lado` 1/-1 para o giro), disparadas por `src/components/CaiAoRolar.tsx` (IntersectionObserver), com duração ligada à velocidade da rolagem (devagar = câmera lenta 2,6 s; rápido = 0,55 s). Não usar animação presa à rolagem (`animation-timeline`) em itens que podem já estar na tela ao abrir: ficam parados no meio. Tudo em CSS em `globals.css`, dentro de `@media (prefers-reduced-motion: no-preference)`: quem pede menos movimento vê tudo parado.
 - Texto com voz de gente (como a dona falaria no Instagram), frases curtas e específicas sobre o produto.
 
 ### Proibido ("cara de site de IA")

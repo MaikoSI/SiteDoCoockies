@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { connection } from "next/server";
+import { headers } from "next/headers";
 import { Bitter, Instrument_Sans } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { CaiAoRolar } from "@/components/CaiAoRolar";
+import { Acessibilidade } from "@/components/Acessibilidade";
+import { A11Y_BOOT } from "@/lib/a11y";
 import { STORE } from "@/lib/config";
 import "./globals.css";
 
@@ -39,10 +41,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Gera cada página na hora da visita: necessário para a CSP com nonce funcionar em todo o site.
-  await connection();
+  // Ler os cabeçalhos faz cada página ser gerada na hora da visita: necessário para a CSP com nonce.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="pt-BR" className={`${bitter.variable} ${instrument.variable}`}>
+    // suppressHydrationWarning: o script abaixo põe atributos de acessibilidade no <html> antes do React.
+    <html lang="pt-BR" className={`${bitter.variable} ${instrument.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Texto fixo (sem conteúdo do usuário): aplica as preferências de acessibilidade antes de desenhar. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <a
           href="#conteudo"
@@ -57,6 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </main>
         <Footer />
         <CartDrawer />
+        <Acessibilidade />
       </body>
     </html>
   );

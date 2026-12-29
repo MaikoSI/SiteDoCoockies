@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: PageProps<"/cardapio/[slug
         <h2 id="titulo-outros" className="font-display text-3xl font-extrabold">
           Leva junto
         </h2>
-        <ul className="mt-6 grid grid-cols-3 gap-3 md:gap-6">
+        <ul className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-3 md:grid-cols-3 md:gap-6">
           {others.map((p, i) => (
             <li key={p.id} style={{ "--lado": i % 2 ? -1 : 1 } as CSSProperties}>
               <Link href={`/cardapio/${p.slug}`} className="group block">

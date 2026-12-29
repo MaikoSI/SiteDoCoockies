@@ -6,10 +6,15 @@ import { NextResponse, type NextRequest } from "next/server";
  * Um script injetado por um atacante não tem o nonce, então não roda.
  *
  * Domínios liberados: só o próprio site, Mercado Pago (pagamento), Cloudflare Turnstile (anti-robô)
- * e ViaCEP (busca de CEP).
+ * ViaCEP (busca de CEP) e VLibras (Libras, só quando a pessoa liga).
  */
 const MP = "https://*.mercadopago.com https://*.mercadopago.com.br https://*.mercadolibre.com https://*.mercadolivre.com https://*.mlstatic.com";
 const TURNSTILE = "https://challenges.cloudflare.com";
+// VLibras (tradutor de Libras do governo), só carrega se a pessoa ligar no botão Acessibilidade.
+const VLIBRAS = "https://vlibras.gov.br https://*.vlibras.gov.br";
+const VLIBRAS_CDN = "https://cdn.jsdelivr.net";
+// Só a pasta oficial do VLibras no jsDelivr (o vlibras.gov.br redireciona imagens para lá).
+const VLIBRAS_ASSETS = "https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/";
 
 export function buildCsp(nonce: string, isDev: boolean): string {
   return [
@@ -17,10 +22,10 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://sdk.mercadopago.com ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
     // Estilo inline é necessário para next/image e para os campos do Mercado Pago (risco bem menor que script).
     `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob: ${MP}`,
-    `font-src 'self' data: ${MP}`,
-    `connect-src 'self' https://viacep.com.br ${MP} ${TURNSTILE}`,
-    `frame-src ${MP} ${TURNSTILE}`,
+    `img-src 'self' data: blob: ${MP} ${VLIBRAS} ${VLIBRAS_ASSETS}`,
+    `font-src 'self' data: ${MP} ${VLIBRAS} ${VLIBRAS_CDN}`,
+    `connect-src 'self' https://viacep.com.br ${MP} ${TURNSTILE} ${VLIBRAS} ${VLIBRAS_ASSETS}`,
+    `frame-src ${MP} ${TURNSTILE} ${VLIBRAS}`,
     `worker-src 'self' blob:`,
     `object-src 'none'`,
     `base-uri 'self'`,

@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { SIZE_LABELS, type Product, type SizeId } from "@/data/products";
 import { cartCount, useCart } from "@/lib/cart-store";
 import { MAX_ITEMS_PER_ORDER, MAX_QTY_PER_ITEM } from "@/lib/config";
+import { motionOff } from "@/lib/a11y";
 import { formatBRL } from "@/lib/format";
 import { QuantityStepper } from "./QuantityStepper";
 
@@ -36,7 +37,7 @@ export function AddToCart({ product }: { product: Product }) {
     setBurst((n) => n + 1);
     setQty(1);
     // Dá tempo de ver as migalhas antes da sacola abrir (sem atraso para quem pede menos movimento).
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = motionOff();
     setTimeout(openDrawer, calm ? 0 : 380);
   }
 

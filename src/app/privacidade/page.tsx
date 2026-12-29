@@ -59,6 +59,11 @@ export default function Privacidade() {
         <li>Upstash (contador de tentativas por IP, apagado em minutos) e Cloudflare (verificação anti-robô).</li>
         <li>Resend: só se o WhatsApp falhar, um e-mail de aviso com os dados do pedido é enviado para a {STORE.name}.</li>
         <li>Alguns desses serviços ficam fora do Brasil; a transferência segue o art. 33 da LGPD (TROCAR: revisar com advogado).</li>
+        <li>
+          VLibras (tradutor de Libras do Governo Federal): só se você ligar a opção Libras no botão Acessibilidade. O
+          texto do site em que você clicar é enviado aos servidores do VLibras para ser traduzido. Antes de você ligar,
+          nada do VLibras é carregado.
+        </li>
         <li>ViaCEP: quando você digita o CEP, ele é enviado a esse serviço público só para preencher o endereço.</li>
         <li>Autoridades, quando exigido por lei.</li>
       </ul>
@@ -67,7 +72,9 @@ export default function Privacidade() {
       <p>
         O site não usa cookies de propaganda nem de análise. Guardamos no seu navegador (localStorage) apenas o conteúdo
         da sacola (sabor, tamanho e quantidade), para ela não sumir se você fechar a página. Isso é estritamente
-        necessário para a compra funcionar e você pode apagar limpando os dados do site no navegador.
+        necessário para a compra funcionar e você pode apagar limpando os dados do site no navegador. Se você usar o
+        botão Acessibilidade, as escolhas (animações, tamanho do texto, contraste, Libras) também ficam guardadas só no
+        seu navegador.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>

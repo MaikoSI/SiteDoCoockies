@@ -14,7 +14,7 @@ export function CartButton() {
       type="button"
       onClick={open}
       className="inline-flex items-center gap-2 rounded-full bg-casca px-4 py-2 font-medium text-miolo transition-colors hover:bg-faixa"
-      aria-label={`Abrir sacola, ${n} ${n === 1 ? "cookie" : "cookies"}`}
+      aria-label={`Sacola, ${n} ${n === 1 ? "cookie" : "cookies"}`}
     >
       Sacola
       <span
