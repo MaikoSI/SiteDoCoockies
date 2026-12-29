@@ -6,7 +6,7 @@ import { MAX_ITEMS_PER_ORDER, MAX_QTY_PER_ITEM } from "@/lib/config";
  * Item do carrinho: só referência + quantidade. Nunca preço.
  * O mesmo schema valida o localStorage no cliente e o corpo do pedido no servidor (fase 2).
  */
-export const cartItemSchema = z.object({
+export const cartItemSchema = z.strictObject({
   productId: z
     .string()
     .min(1)

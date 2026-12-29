@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { PRODUCTS, lowestPriceCents } from "@/data/products";
 import { formatBRLShort } from "@/lib/format";
@@ -8,8 +9,8 @@ export function MenuBoard() {
   return (
     <nav aria-label="Sabores e preços">
       <ul className="border-t-2 border-casca">
-        {PRODUCTS.map((p) => (
-          <li key={p.id} className="border-b border-casca/20">
+        {PRODUCTS.map((p, i) => (
+          <li key={p.id} className="anima-desliza border-b border-casca/20" style={{ "--i": i } as CSSProperties}>
             <Link
               href={`/cardapio/${p.slug}`}
               className="group flex items-baseline gap-3 py-3.5 font-display text-2xl font-extrabold leading-tight no-underline transition-colors hover:text-faixa sm:text-[1.7rem]"

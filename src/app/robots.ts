@@ -3,7 +3,7 @@ import { STORE } from "@/lib/config";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/checkout", "/pedido/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/checkout", "/pedido/", "/api/"] },
     sitemap: `${STORE.siteUrl}/sitemap.xml`,
   };
 }

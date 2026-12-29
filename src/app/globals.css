@@ -136,6 +136,122 @@ dialog.gaveta::backdrop {
   animation: fundo-gaveta 0.28s ease-out;
 }
 
+/* ===== Animações da fase 2 =====
+   Todas só existem com "prefers-reduced-motion: no-preference".
+   Quem pede menos movimento no celular vê o site parado e completo. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Carimbo das telas de status: bate na tela e assenta. */
+  @keyframes carimba {
+    0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+    55% { transform: scale(0.92) rotate(-2deg); opacity: 1; }
+    75% { transform: scale(1.04) rotate(-4deg); }
+    100% { transform: scale(1) rotate(-3deg); }
+  }
+  .anima-carimbo { animation: carimba 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s both; }
+
+  /* QR do Pix "respira" enquanto espera o pagamento. */
+  @keyframes respira {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--faixa) 45%, transparent); }
+    50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--faixa) 0%, transparent); }
+  }
+  .anima-respira { animation: respira 2.2s ease-in-out infinite; }
+
+  /* Título da home: cada linha sobe com um pequeno atraso. */
+  @keyframes sobe {
+    from { opacity: 0; transform: translateY(0.4em); }
+    to { opacity: 1; transform: none; }
+  }
+  .anima-sobe { animation: sobe 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+  /* Logo do hero chega rolando como um cookie e para torto. */
+  @keyframes rola {
+    0% { transform: translateX(-60%) rotate(-200deg); opacity: 0; }
+    70% { transform: translateX(4%) rotate(6deg); opacity: 1; }
+    100% { transform: none; }
+  }
+  .anima-rola { animation: rola 0.9s cubic-bezier(0.25, 1, 0.4, 1) 0.35s both; }
+
+  /* Pato balança quando o mouse passa por cima. */
+  @keyframes rebola {
+    0%, 100% { transform: none; }
+    25% { transform: rotate(-5deg); }
+    50% { transform: rotate(4deg); }
+    75% { transform: rotate(-2deg); }
+  }
+  .anima-pato:hover { animation: rebola 0.6s ease-in-out; }
+
+  /* Foto grande do hero: aproxima devagar ao abrir. */
+  @keyframes aproxima {
+    from { transform: scale(1.12); }
+    to { transform: scale(1); }
+  }
+  .anima-aproxima { animation: aproxima 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Cardápio de lousa: itens entram da esquerda um por um. */
+  @keyframes desliza {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: none; }
+  }
+  .anima-desliza { animation: desliza 0.45s ease-out both; animation-delay: calc(150ms + var(--i, 0) * 80ms); }
+
+  /* Ao rolar a página: blocos aparecem quando entram na tela (só em navegador com suporte). */
+  @supports (animation-timeline: view()) {
+    @keyframes revela {
+      from { opacity: 0; transform: translateY(28px) rotate(var(--giro, 0deg)); }
+      to { opacity: 1; transform: none; }
+    }
+    .revela {
+      animation: revela linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes estala {
+      from { transform: scale(0.3) rotate(-25deg); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+    .revela-numero {
+      display: inline-block;
+      animation: estala linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+
+  /* Migalhas que pulam do botão ao pôr na sacola. */
+  @keyframes migalha {
+    0% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)) scale(0.4) rotate(220deg); opacity: 0; }
+  }
+  .migalha {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 7px;
+    border-radius: 45% 55% 40% 60%;
+    background: var(--massa);
+    pointer-events: none;
+    animation: migalha 0.7s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  }
+  .migalha:nth-child(even) { background: var(--casca); width: 6px; height: 6px; }
+
+  /* Foto dos cards: aproxima de leve no hover. */
+  .foto-zoom img { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .group:hover .foto-zoom img, .group:focus-visible .foto-zoom img { transform: scale(1.06); }
+
+  /* Status "processando": três pontinhos. */
+  @keyframes pontinho {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+  .pontinhos span { animation: pontinho 1.2s infinite; }
+  .pontinhos span:nth-child(2) { animation-delay: 0.2s; }
+  .pontinhos span:nth-child(3) { animation-delay: 0.4s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .migalha { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

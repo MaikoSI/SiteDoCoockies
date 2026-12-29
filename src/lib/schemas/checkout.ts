@@ -29,7 +29,7 @@ export function maxDeliveryDate(now: Date = new Date()): string {
   return new Date(Date.UTC(y, m - 1, d + MAX_DAYS_AHEAD)).toISOString().slice(0, 10);
 }
 
-const customerSchema = z.object({
+const customerSchema = z.strictObject({
   name: z
     .string()
     .trim()
@@ -50,17 +50,17 @@ const customerSchema = z.object({
 });
 
 const deliverySchema = z.discriminatedUnion("method", [
-  z.object({
+  z.strictObject({
     method: z.literal("entrega"),
     address: addressSchema.refine(
       (a) => normalizeCity(a.city) === normalizeCity(STORE.cityForCepCheck),
       { error: `Por enquanto a gente só entrega em ${STORE.city}.`, path: ["city"] },
     ),
   }),
-  z.object({ method: z.literal("retirada") }),
+  z.strictObject({ method: z.literal("retirada") }),
 ]);
 
-export const checkoutSchema = z.object({
+export const checkoutSchema = z.strictObject({
   customer: customerSchema,
   delivery: deliverySchema,
   deliveryDate: z

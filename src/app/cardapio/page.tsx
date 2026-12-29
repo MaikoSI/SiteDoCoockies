@@ -25,8 +25,8 @@ export default function Cardapio() {
       <ul className="mt-12 grid gap-14">
         {PRODUCTS.map((p, i) => (
           <li key={p.id}>
-            <article className={`grid items-center gap-6 md:grid-cols-2 md:gap-12 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
-              <Link href={`/cardapio/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
+            <article className={`revela grid items-center gap-6 md:grid-cols-2 md:gap-12 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+              <Link href={`/cardapio/${p.slug}`} tabIndex={-1} aria-hidden="true" className="group block">
                 <ProductPhoto
                   product={p}
                   sizes="(min-width: 768px) 540px, 100vw"

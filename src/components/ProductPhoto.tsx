@@ -23,7 +23,7 @@ const tones: Record<Product["placeholderTone"], string> = {
  */
 export function ProductPhoto({ product, sizes, ratio = "aspect-[4/5]", bite = false, priority, className = "" }: Props) {
   const biteClass = bite === "grande" ? "mordida" : bite === "pequena" ? "mordida mordida-pequena" : "";
-  const base = `relative overflow-hidden ${ratio} ${biteClass} ${className}`;
+  const base = `foto-zoom relative overflow-hidden ${ratio} ${biteClass} ${className}`;
 
   if (!product.photo) {
     return (

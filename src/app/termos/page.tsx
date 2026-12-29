@@ -27,7 +27,7 @@ export default function Termos() {
       <h2>Preços e pagamento</h2>
       <ul>
         <li>Os preços valem no momento da compra e são confirmados pelo sistema na hora do pagamento.</li>
-        <li>Aceitamos Pix e cartão de crédito, processados por empresa de pagamento terceirizada.</li>
+        <li>Aceitamos Pix e cartão de crédito à vista (1x), processados pelo Mercado Pago. O Pix gerado vale 30 minutos.</li>
       </ul>
 
       <h2>Entrega e retirada</h2>

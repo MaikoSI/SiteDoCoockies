@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { SIZE_LABELS } from "@/data/products";
-import { createOrder } from "@/lib/api";
+import { createOrder, payOrder } from "@/lib/api";
 import { cartCount, useCart } from "@/lib/cart-store";
 import { NOTES_MAX_CHARS, STORE } from "@/lib/config";
 import { formatBRL, maskCep, maskPhone, normalizeCity } from "@/lib/format";
 import { priceItems } from "@/lib/pricing";
 import { checkoutSchema, maxDeliveryDate, minDeliveryDate, type CheckoutInput } from "@/lib/schemas/checkout";
 import { lookupCep } from "@/lib/viacep";
+import { CardPayment } from "./CardPayment";
 import { Field, inputClass } from "./Field";
+import { Turnstile } from "./Turnstile";
 
 type Form = {
   name: string;
@@ -56,8 +58,12 @@ const fieldId = (path: string) => `campo-${path.replace(/\./g, "-")}`;
 
 type CepState = { kind: "idle" | "buscando" | "ok" | "erro" | "fora"; msg?: string };
 
-export function CheckoutForm() {
+export function CheckoutForm({ nonce }: { nonce?: string }) {
   const router = useRouter();
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const onToken = useCallback((t: string | null) => setTurnstileToken(t), []);
+  const [cardStep, setCardStep] = useState<{ orderId: string; code: string; totalCents: number; email: string } | null>(null);
   const { items, hydrated, clear } = useCart();
   const [f, setF] = useState<Form>(empty);
   const [tried, setTried] = useState(false);
@@ -171,22 +177,97 @@ export function CheckoutForm() {
       else errorBox.current?.focus();
       return;
     }
+    if (!turnstileToken) {
+      setFormError("Só um instante: estamos confirmando que você não é um robô. Tenta de novo em alguns segundos.");
+      errorBox.current?.focus();
+      return;
+    }
     setSending(true);
     try {
-      const res = await createOrder(toInput(f));
+      const res = await createOrder({ ...toInput(f), turnstileToken });
+      // O token do Turnstile vale uma vez só: pede um novo para a próxima tentativa.
+      setTurnstileReset((n) => n + 1);
       if (!res.ok) {
         setFormError(res.error);
         errorBox.current?.focus();
         return;
       }
-      if (res.status !== "recusado") clear();
-      router.push(`/pedido/${res.status}?pedido=${encodeURIComponent(res.orderId)}`);
+      if (f.payment === "cartao") {
+        setCardStep({ orderId: res.orderId, code: res.code, totalCents: res.totalCents, email: f.email.trim() });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const paid = await payOrder(res.orderId, { method: "pix" });
+      if (!paid.ok) {
+        setFormError(paid.error);
+        errorBox.current?.focus();
+        return;
+      }
+      clear();
+      router.push(`/pedido/${res.orderId}`);
     } catch {
       setFormError("Não conseguimos enviar o pedido. Confere sua internet e tenta de novo.");
       errorBox.current?.focus();
     } finally {
       setSending(false);
     }
+  }
+
+  async function onCardSubmit(data: MpCardFormData) {
+    if (!cardStep) return;
+    const res = await payOrder(cardStep.orderId, {
+      method: "cartao",
+      token: data.token,
+      paymentMethodId: data.payment_method_id,
+      issuerId: data.issuer_id != null ? String(data.issuer_id) : undefined,
+      installments: 1,
+      payer: {
+        email: data.payer.email,
+        identification: {
+          type: data.payer.identification.type === "CNPJ" ? "CNPJ" : "CPF",
+          number: data.payer.identification.number.replace(/\D/g, ""),
+        },
+      },
+    });
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+    // Recusado: a sacola fica, pra tentar de novo. Aprovado ou em análise: limpa.
+    if (res.view && res.view.status !== "recusado") clear();
+    router.push(`/pedido/${cardStep.orderId}`);
+  }
+
+  if (cardStep) {
+    return (
+      <section aria-labelledby="titulo-cartao" className="mx-auto max-w-xl">
+        <h2 id="titulo-cartao" className="font-display text-3xl font-extrabold">
+          Pagamento com cartão
+        </h2>
+        <p className="mt-2">
+          Pedido {cardStep.code}, total de <strong>{formatBRL(cardStep.totalCents)}</strong>. Os dados do cartão são digitados no
+          ambiente seguro do Mercado Pago: a gente não vê nem guarda o número.
+        </p>
+        {formError && (
+          <p role="alert" className="mt-4 rounded-md border-2 border-erro bg-miolo p-4 font-medium text-erro">
+            {formError}
+          </p>
+        )}
+        <div className="mt-6">
+          <CardPayment nonce={nonce} amountCents={cardStep.totalCents} email={cardStep.email} onSubmit={onCardSubmit} />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setCardStep(null);
+            setFormError(null);
+          }}
+          className="mt-6 text-sm underline underline-offset-4 hover:text-faixa"
+        >
+          Voltar e revisar o pedido
+        </button>
+      </section>
+    );
   }
 
   if (hydrated && lines.length === 0) {
@@ -532,13 +613,15 @@ export function CheckoutForm() {
           )}
         </div>
 
+        <Turnstile nonce={nonce} onToken={onToken} resetKey={turnstileReset} />
+
         <button
           type="submit"
           disabled={!f.consent || sending || !hydrated}
           aria-disabled={!f.consent || sending || !hydrated}
           className="mt-5 w-full rounded-full bg-faixa px-6 py-3.5 text-lg font-semibold text-miolo transition-transform hover:bg-faixa-escura active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-casca/30 disabled:text-casca"
         >
-          {sending ? "Enviando pedido…" : f.payment === "cartao" ? "Pagar com cartão" : f.payment === "pix" ? "Pagar com Pix" : "Pagar"}
+          {sending ? "Enviando pedido…" : f.payment === "cartao" ? "Continuar para o cartão" : f.payment === "pix" ? "Gerar Pix" : "Pagar"}
         </button>
         {!f.consent && <p className="mt-2 text-center text-sm">Marque o aceite acima para liberar o pagamento.</p>}
       </aside>

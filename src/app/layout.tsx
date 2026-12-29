@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Bitter, Instrument_Sans } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
@@ -36,7 +37,9 @@ export const viewport: Viewport = {
   themeColor: "#f6e9d3",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Gera cada página na hora da visita: necessário para a CSP com nonce funcionar em todo o site.
+  await connection();
   return (
     <html lang="pt-BR" className={`${bitter.variable} ${instrument.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">

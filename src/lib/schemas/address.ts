@@ -15,7 +15,7 @@ const optionalTrimmed = (max: number) =>
     .optional()
     .default("");
 
-export const addressSchema = z.object({
+export const addressSchema = z.strictObject({
   cep: z
     .string()
     .trim()

@@ -1,43 +1,41 @@
 /**
- * Camada de API do front.
- *
- * FASE 1: createOrder() é um MOCK que roda no navegador.
- * FASE 2: trocar o corpo por `fetch("/api/orders", { method: "POST", body })`.
- * O servidor deve: revalidar com checkoutSchema, recalcular preços pelo catálogo,
- * criar a cobrança (Pix/cartão) no gateway e devolver o mesmo formato de OrderResult.
+ * Chamadas do navegador para a nossa API. Preço nunca é enviado: o servidor calcula.
+ * Respostas de erro já vêm com mensagem amigável e genérica.
  */
-import { checkoutSchema, type CheckoutInput } from "@/lib/schemas/checkout";
-import { priceItems } from "@/lib/pricing";
+import type { CheckoutInput } from "@/lib/schemas/checkout";
+import type { OrderView, PayRequest } from "@/lib/schemas/order-api";
 
-export type OrderStatus = "confirmado" | "aguardando-pix" | "recusado";
+type ApiError = { ok: false; error: string };
 
-export type OrderResult =
-  | { ok: true; orderId: string; status: OrderStatus; totalCents: number }
-  | { ok: false; error: string };
-
-function mockOrderId(): string {
-  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 100000;
-  return `PC-${String(n).padStart(5, "0")}`;
+async function call<T>(url: string, init?: RequestInit): Promise<({ ok: true } & T) | ApiError> {
+  try {
+    const res = await fetch(url, {
+      ...init,
+      headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    const data = (await res.json().catch(() => null)) as ({ ok: true } & T) | ApiError | null;
+    if (!data) return { ok: false, error: "Não deu pra falar com o servidor. Confere sua internet." };
+    return data;
+  } catch {
+    return { ok: false, error: "Não deu pra falar com o servidor. Confere sua internet." };
+  }
 }
 
-export async function createOrder(input: CheckoutInput): Promise<OrderResult> {
-  // Mesmo schema que o servidor vai usar.
-  const parsed = checkoutSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: "Alguns dados do pedido estão inválidos. Confere o formulário." };
-  }
+export type CreatedOrder = { orderId: string; code: string; totalCents: number };
 
-  // Preço sempre recalculado a partir do catálogo, nunca do que veio do cliente.
-  const { lines, subtotalCents } = priceItems(parsed.data.items);
-  if (lines.length === 0) return { ok: false, error: "Sua sacola está vazia." };
+export function createOrder(input: CheckoutInput & { turnstileToken: string }) {
+  return call<CreatedOrder>("/api/orders", { method: "POST", body: JSON.stringify(input) });
+}
 
-  // MOCK: simula latência de rede.
-  await new Promise((r) => setTimeout(r, 900));
+export function payOrder(orderId: string, body: PayRequest) {
+  return call<{ view: OrderView | null }>(`/api/orders/${encodeURIComponent(orderId)}/pay`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
 
-  // MOCK: Pix fica aguardando pagamento; cartão é aprovado.
-  // Para ver a tela de recusa, use um e-mail que comece com "recusado@".
-  let status: OrderStatus = parsed.data.payment === "pix" ? "aguardando-pix" : "confirmado";
-  if (parsed.data.customer.email.toLowerCase().startsWith("recusado@")) status = "recusado";
-
-  return { ok: true, orderId: mockOrderId(), status, totalCents: subtotalCents };
+export function getOrderStatus(orderId: string) {
+  return call<{ view: OrderView }>(`/api/orders/${encodeURIComponent(orderId)}/status`);
 }

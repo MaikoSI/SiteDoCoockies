@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { SIZE_LABELS, type Product, type SizeId } from "@/data/products";
 import { cartCount, useCart } from "@/lib/cart-store";
 import { MAX_ITEMS_PER_ORDER, MAX_QTY_PER_ITEM } from "@/lib/config";
 import { formatBRL } from "@/lib/format";
 import { QuantityStepper } from "./QuantityStepper";
 
+/** Para onde cada migalha voa (px) quando o cookie vai pra sacola. */
+const CRUMBS: [number, number][] = [
+  [-70, -46], [-38, -70], [0, -80], [36, -66], [72, -40], [-90, -8], [92, -12], [-24, 40], [28, 44],
+];
+
 export function AddToCart({ product }: { product: Product }) {
   const [size, setSize] = useState<SizeId>(product.sizes[0].id);
   const [qty, setQty] = useState(1);
   const [msg, setMsg] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
   const add = useCart((s) => s.add);
   const openDrawer = useCart((s) => s.openDrawer);
   const items = useCart((s) => s.items);
@@ -27,8 +33,11 @@ export function AddToCart({ product }: { product: Product }) {
       return;
     }
     setMsg(`${added} ${product.name} na sacola.`);
+    setBurst((n) => n + 1);
     setQty(1);
-    openDrawer();
+    // Dá tempo de ver as migalhas antes da sacola abrir (sem atraso para quem pede menos movimento).
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(openDrawer, calm ? 0 : 380);
   }
 
   return (
@@ -67,9 +76,16 @@ export function AddToCart({ product }: { product: Product }) {
           type="button"
           onClick={onAdd}
           disabled={room === 0}
-          className="rounded-full bg-faixa px-7 py-3 text-lg font-semibold text-miolo transition-transform hover:bg-faixa-escura active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          className="relative rounded-full bg-faixa px-7 py-3 text-lg font-semibold text-miolo transition-transform hover:bg-faixa-escura active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Pôr na sacola: {formatBRL(selected.priceCents * Math.min(qty, max))}
+          {burst > 0 && (
+            <span key={burst} aria-hidden="true">
+              {CRUMBS.map(([x, y], i) => (
+                <span key={i} className="migalha" style={{ "--x": `${x}px`, "--y": `${y}px` } as CSSProperties} />
+              ))}
+            </span>
+          )}
         </button>
       </div>
       <p className="mt-2 text-sm" role="status" aria-live="polite">
