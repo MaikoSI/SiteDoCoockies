@@ -59,24 +59,24 @@ export default function Home() {
         </p>
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-6 md:gap-x-8">
           {cards.map(({ p, cls, ratio, bite, sizes, big }, i) => (
-            <article key={p.id} className={`revela ${cls}`} style={{ "--giro": i % 2 ? "2deg" : "-2deg" } as CSSProperties}>
+            <article key={p.id} className={cls} style={{ "--lado": i % 2 ? -1 : 1 } as CSSProperties}>
               <Link href={`/cardapio/${p.slug}`} className="group block">
-                <ProductPhoto product={p} sizes={sizes} ratio={ratio} bite={bite} className="transition-transform duration-300 group-hover:-rotate-1" />
-                <h3 className={`mt-4 font-display font-extrabold leading-tight group-hover:text-faixa ${big ? "text-3xl md:text-4xl" : "text-xl md:text-2xl"}`}>
+                <ProductPhoto product={p} sizes={sizes} ratio={ratio} bite={bite} className="cai-foto transition-transform duration-300 group-hover:-rotate-1" />
+                <h3 className={`cai-texto mt-4 font-display font-extrabold leading-tight group-hover:text-faixa ${big ? "text-3xl md:text-4xl" : "text-xl md:text-2xl"}`}>
                   {p.name}
                 </h3>
-                <p className="mt-1 max-w-[36ch] text-[0.95rem] md:text-base">{p.short}</p>
-                <PriceTag cents={lowestPriceCents(p)} className="mt-3" />
+                <p className="cai-texto cai-2 mt-1 max-w-[36ch] text-[0.95rem] md:text-base">{p.short}</p>
+                <PriceTag cents={lowestPriceCents(p)} className="cai-texto cai-3 mt-3" />
               </Link>
             </article>
           ))}
-          <article className="revela col-span-2 md:col-span-4 md:col-start-2">
+          <article className="col-span-2 md:col-span-4 md:col-start-2" style={{ "--lado": -1 } as CSSProperties}>
             <Link href={`/cardapio/${tradicional.slug}`} className="group grid items-end gap-4 sm:grid-cols-[3fr_2fr] sm:gap-8">
-              <ProductPhoto product={tradicional} sizes="(min-width: 768px) 440px, 100vw" ratio="aspect-[4/3]" className="transition-transform duration-300 group-hover:rotate-1" />
+              <ProductPhoto product={tradicional} sizes="(min-width: 768px) 440px, 100vw" ratio="aspect-[4/3]" className="cai-foto transition-transform duration-300 group-hover:rotate-1" />
               <div>
-                <h3 className="font-display text-2xl font-extrabold leading-tight group-hover:text-faixa">{tradicional.name}</h3>
-                <p className="mt-1">{tradicional.short} Se é sua primeira vez, começa por esse.</p>
-                <PriceTag cents={lowestPriceCents(tradicional)} className="mt-3" />
+                <h3 className="cai-texto font-display text-2xl font-extrabold leading-tight group-hover:text-faixa">{tradicional.name}</h3>
+                <p className="cai-texto cai-2 mt-1">{tradicional.short} Se é sua primeira vez, começa por esse.</p>
+                <PriceTag cents={lowestPriceCents(tradicional)} className="cai-texto cai-3 mt-3" />
               </div>
             </Link>
           </article>

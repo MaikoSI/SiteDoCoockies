@@ -4,6 +4,7 @@ import { Bitter, Instrument_Sans } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { CaiAoRolar } from "@/components/CaiAoRolar";
 import { STORE } from "@/lib/config";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Pular para o conteúdo
         </a>
         <Header />
+        <CaiAoRolar />
         <main id="conteudo" className="anima-pagina flex-1">
           {children}
         </main>

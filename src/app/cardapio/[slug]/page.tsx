@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,11 +62,11 @@ export default async function ProductPage({ params }: PageProps<"/cardapio/[slug
           Leva junto
         </h2>
         <ul className="mt-6 grid grid-cols-3 gap-3 md:gap-6">
-          {others.map((p) => (
-            <li key={p.id}>
+          {others.map((p, i) => (
+            <li key={p.id} style={{ "--lado": i % 2 ? -1 : 1 } as CSSProperties}>
               <Link href={`/cardapio/${p.slug}`} className="group block">
-                <ProductPhoto product={p} sizes="(min-width: 768px) 360px, 33vw" ratio="aspect-square" />
-                <span className="mt-2 block font-display text-lg leading-tight font-extrabold group-hover:text-faixa md:text-xl">
+                <ProductPhoto product={p} sizes="(min-width: 768px) 360px, 33vw" ratio="aspect-square" className="cai-foto" />
+                <span className="cai-texto mt-2 block font-display text-lg leading-tight font-extrabold group-hover:text-faixa md:text-xl">
                   {p.name}
                 </span>
               </Link>

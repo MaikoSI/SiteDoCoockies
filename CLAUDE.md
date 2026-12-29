@@ -61,7 +61,7 @@ Pequeno negócio real, no Brasil. **Sempre falar com o usuário em português do
 - Clima: padaria artesanal / confeitaria de bairro com capricho editorial (papel kraft, etiqueta carimbada, cardápio à mão, revista de comida).
 - Detalhes artesanais (carimbo, etiqueta, sublinhado SVG, textura de papel): **no máximo 2–3 no site inteiro**.
 - Foto é a estrela: grande, close, luz quente.
-- Animações variadas (pedido da dona em 2026-12-29): carimbo que bate, QR do Pix respirando, logo rolando no hero, pato que balança no hover, cardápio entrando item a item, revelação ao rolar (`animation-timeline: view()`), migalhas ao pôr na sacola. Tudo em CSS em `globals.css`, dentro de `@media (prefers-reduced-motion: no-preference)`: quem pede menos movimento vê tudo parado.
+- Animações variadas (pedido da dona em 2026-12-29): carimbo que bate, QR do Pix respirando, logo rolando no hero, pato que balança no hover, cardápio entrando item a item, revelação ao rolar (`animation-timeline: view()`), migalhas ao pôr na sacola. Cada cookie (foto + textos) **cai e quica no lugar** ao aparecer na tela: classes `.cai-foto`/`.cai-texto` (+ `.cai-2..4` para escalonar, `--lado` 1/-1 para o giro), disparadas por `src/components/CaiAoRolar.tsx` (IntersectionObserver). Não usar animação presa à rolagem (`animation-timeline`) em itens que podem já estar na tela ao abrir: ficam parados no meio. Tudo em CSS em `globals.css`, dentro de `@media (prefers-reduced-motion: no-preference)`: quem pede menos movimento vê tudo parado.
 - Texto com voz de gente (como a dona falaria no Instagram), frases curtas e específicas sobre o produto.
 
 ### Proibido ("cara de site de IA")
